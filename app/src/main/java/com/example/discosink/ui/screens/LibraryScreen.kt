@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.discosink.data.Song
+import com.example.discosink.ui.components.MusicTrackItem
 import com.example.discosink.viewmodel.LibraryViewModel
 import com.example.discosink.viewmodel.MusicViewModel
 
@@ -62,20 +63,22 @@ fun LibraryScreen(
 
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
         when {
             state.isLoading && state.songs.isEmpty() -> CircularProgressIndicator()
             state.songs.isEmpty() -> Text(text = "There is no music :(")
             else -> LazyColumn {
-                items(state.songs, key = { it.id }) { song ->
-                    ListItem(
-                        modifier = modifier.clickable { onMusicTrackClick(song) },
-                        content = {
-                            Text(text = song.title)
-                        },
-                        supportingContent = {
-                            Text(text = song.artist)
+                items(
+                    items = state.songs,
+                    key = { it.id },
+                    contentType = { "song" }
+                ) { song ->
+                    MusicTrackItem(
+                        song = song,
+                        coverLoader = { viewModel.getCover(it, 64) },
+                        modifier = modifier.clickable {
+                            onMusicTrackClick(song)
                         }
                     )
                 }

@@ -28,7 +28,7 @@ fun MusicInfo(song: Song?) {
         ) {
             Text(
                 text = song?.title ?: "null",
-                fontSize = 28.sp,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
             )
@@ -37,7 +37,7 @@ fun MusicInfo(song: Song?) {
 
             Text(
                 text = song?.artist ?: "null",
-                fontSize = 16.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.LightGray
             )

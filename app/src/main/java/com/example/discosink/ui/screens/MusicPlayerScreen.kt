@@ -30,14 +30,13 @@ import kotlinx.coroutines.isActive
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-fun MusicPlayerScreen(viewModel: MusicViewModel) {
+fun MusicPlayerScreen(
+    musicTrackId: Long,
+    viewModel: MusicViewModel
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val position by viewModel.position.collectAsStateWithLifecycle(initialValue = 0L)
     val song = state.currentSong
-
-    var sliderPosition by remember {
-        mutableFloatStateOf(0f)
-    }
 
     val cover by produceState<ImageBitmap?>(initialValue = null, song?.id) {
         value = song?.let { viewModel.getCover(it) }
@@ -64,11 +63,10 @@ fun MusicPlayerScreen(viewModel: MusicViewModel) {
                 letterSpacing = 2.sp
             )
 
-            Spacer(modifier = Modifier.height(30.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Card(
-                modifier = Modifier
-                    .size(320.dp),
+                modifier = Modifier.size(280.dp),
                 shape = RectangleShape,
                 colors = CardDefaults.cardColors(
                     containerColor = Color.White.copy(alpha = 0.12f)
@@ -85,7 +83,7 @@ fun MusicPlayerScreen(viewModel: MusicViewModel) {
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
-                    } ?: Icon(
+                    } ?: Icon( // if there is no album cover display music note icon
                         imageVector = Icons.Default.MusicNote,
                         modifier = Modifier.size(48.dp),
                         contentDescription = null,
@@ -94,11 +92,11 @@ fun MusicPlayerScreen(viewModel: MusicViewModel) {
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             MusicInfo(song)
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Slider(
                 value = position.toFloat(),
@@ -109,11 +107,10 @@ fun MusicPlayerScreen(viewModel: MusicViewModel) {
             )
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = viewModel.formatDuration(sliderPosition.toInt()),
+                    text = viewModel.formatDuration(position.toInt()),
                     color = Color.LightGray,
                     fontSize = 12.sp
                 )

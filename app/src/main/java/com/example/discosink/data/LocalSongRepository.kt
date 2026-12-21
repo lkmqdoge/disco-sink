@@ -1,15 +1,23 @@
 package com.example.discosink.data
 
+import android.app.Application
 import android.content.ContentUris
 import android.content.Context
+import android.graphics.BitmapFactory
+import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.provider.MediaStore
+import android.util.Size
+import androidx.collection.LruCache
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.withContext
 
 class LocalSongRepository(private val context: Context) {
     private val _songs = MutableStateFlow<List<Song>>(emptyList())
+    private val coverCache = LruCache<Long, ImageBitmap>(50)
     val songs: StateFlow<List<Song>> = _songs.asStateFlow()
 
     suspend fun refresh() {
@@ -58,5 +66,30 @@ class LocalSongRepository(private val context: Context) {
             }
         }
         result
+    }
+
+    suspend fun getCover(song: Song, size: Int = 256): ImageBitmap? {
+        coverCache[song.id]?.let { return it }
+
+        val bitmap = withContext(Dispatchers.IO) {
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    context.contentResolver.loadThumbnail(song.uri, Size(size, size), null)
+                } else {
+                    val r = MediaMetadataRetriever()
+                    try {
+                        r.setDataSource(context, song.uri)
+                        r.embeddedPicture?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                    } finally {
+                        r.release()
+                    }
+                }
+            } catch (e: Exception) {
+                null
+            }
+        }?.asImageBitmap()
+
+        bitmap?.let { coverCache.put(song.id, it) }
+        return bitmap
     }
 }

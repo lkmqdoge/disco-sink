@@ -1,5 +1,13 @@
 package com.example.discosink.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -9,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.example.discosink.ui.components.MiniPlayer
 import com.example.discosink.ui.screens.LibraryScreen
 import com.example.discosink.ui.screens.MusicPlayerScreen
 import com.example.discosink.ui.screens.PlaylistsScreen
@@ -30,16 +39,28 @@ fun NavigationRoot(
         Navigator(navigationState)
     }
 
+    val showBottomBar = navigationState.currentRoute !is HideBottomBar
+
     Scaffold(
         modifier = modifier,
         bottomBar = {
-            BottomTabBar(
-                // TOOD: add mini player
-                selectedKey = navigationState.topLevelRoute,
-                onSelectKey = {
-                    navigator.navigate(it)
+            AnimatedVisibility(
+                visible = showBottomBar
+            ) {
+                Column() {
+                    MiniPlayer(
+                        viewModel = playerViewModel,
+                        onMusicTrackClick = {
+                            if (it != null )
+                                navigator.navigate(Route.MusicPlayer(it.id))
+                        }
+                    )
+                    BottomTabBar(
+                        selectedKey = navigationState.topLevelRoute,
+                        onSelectKey = { navigator.navigate(it) }
+                    )
                 }
-            )
+            }
         }
     ) { innerPadding ->
         NavDisplay(
@@ -47,6 +68,21 @@ fun NavigationRoot(
                 .fillMaxSize()
                 .padding(paddingValues = innerPadding),
             onBack = navigator::goBack,
+            /*
+             *  animation
+             */
+            transitionSpec = {
+                slideInHorizontally { it  } + fadeIn() togetherWith
+                        slideOutHorizontally { -it } + fadeOut()
+            },
+            popTransitionSpec = {
+                slideInHorizontally { -it  } + fadeIn() togetherWith
+                        slideOutHorizontally { it } + fadeOut()
+            },
+            predictivePopTransitionSpec = {
+                slideInHorizontally { -it  } + fadeIn() togetherWith
+                        slideOutHorizontally { it } + fadeOut()
+            },
             entries = navigationState.toEntries(
                 entryProvider = entryProvider {
                     entry<Route.Library> {
@@ -54,7 +90,9 @@ fun NavigationRoot(
                             viewModel(factory = LibraryViewModel.Factory)
                         LibraryScreen(
                             viewModel = libraryViewModel,
-                            onMusicTrackClick = {
+                            onMusicTrackClick = { song ->
+                                playerViewModel.play(song.id)
+//                                navigator.navigate(Route.MusicPlayer(song.id))
                                 //TODO: add transition to player screen
                             }
                         )
@@ -66,7 +104,7 @@ fun NavigationRoot(
                         SettingsScreen()
                     }
                     entry<Route.MusicPlayer> {
-                        MusicPlayerScreen(playerViewModel)
+                        MusicPlayerScreen(it.musicTrackId, playerViewModel)
                     }
                 }
             )

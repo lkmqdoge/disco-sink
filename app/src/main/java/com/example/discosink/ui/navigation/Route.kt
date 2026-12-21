@@ -1,7 +1,10 @@
 package com.example.discosink.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.example.discosink.data.Song
 import kotlinx.serialization.Serializable
+
+interface HideBottomBar
 
 @Serializable
 sealed interface Route: NavKey {
@@ -16,6 +19,6 @@ sealed interface Route: NavKey {
     data object Settings: Route
 
     @Serializable
-    data object MusicPlayer: Route
+    data class MusicPlayer(val musicTrackId: Long): Route, HideBottomBar
 }
 

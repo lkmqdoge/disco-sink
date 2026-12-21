@@ -21,7 +21,7 @@ data class LibraryUiState(
 )
 
 class LibraryViewModel(private val repo: LocalSongRepository) : ViewModel() {
-
+    suspend fun getCover(song: Song, size: Int) = repo.getCover(song, size)
     private val isLoading = MutableStateFlow(false)
 
     val uiState: StateFlow<LibraryUiState> =

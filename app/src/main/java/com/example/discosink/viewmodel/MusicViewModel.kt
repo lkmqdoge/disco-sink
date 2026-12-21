@@ -52,7 +52,6 @@ class MusicViewModel @OptIn(UnstableApi::class) constructor
     private val controllerFlow = MutableStateFlow<MediaController?>(null)
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var pendingPlayId: Long? = null   // клик пришёл раньше, чем подключился контроллер
-    private val coverCache = LruCache<Long, ImageBitmap>(50)
 
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = syncState(player)
@@ -83,6 +82,8 @@ class MusicViewModel @OptIn(UnstableApi::class) constructor
                 .collect { [c, songs] -> applyPlaylist(c, songs) }
         }
     }
+
+    suspend fun getCover(song: Song) = repo.getCover(song)
 
     private fun syncState(c: Player) {
         val songId = c.currentMediaItem?.mediaId?.toLongOrNull()
@@ -120,6 +121,9 @@ class MusicViewModel @OptIn(UnstableApi::class) constructor
     }
 
     fun play(songId: Long) {
+        if (state.value.currentSong?.id == songId)
+            return
+
         val c = controllerFlow.value
         val index = repo.songs.value.indexOfFirst { it.id == songId }
         if (c == null || index < 0 || c.mediaItemCount == 0) {
@@ -170,33 +174,6 @@ class MusicViewModel @OptIn(UnstableApi::class) constructor
         val minutes = duration / 1000 / 60
         val seconds = (duration / 1000) % 60
         return String.format("%d:%02d", minutes, seconds)
-    }
-
-
-    suspend fun getCover(song: Song, size: Int = 256): ImageBitmap? {
-        coverCache[song.id]?.let { return it }
-
-        val bitmap = withContext(Dispatchers.IO) {
-            val resolver = getApplication<Application>().contentResolver
-            try {
-                if (Build.VERSION.SDK_INT >= 29) {
-                    resolver.loadThumbnail(song.uri, Size(size, size), null)
-                } else {
-                    val r = MediaMetadataRetriever()
-                    try {
-                        r.setDataSource(getApplication<Application>(), song.uri)
-                        r.embeddedPicture?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
-                    } finally {
-                        r.release()
-                    }
-                }
-            } catch (e: Exception) {
-                null
-            }
-        }?.asImageBitmap()
-
-        bitmap?.let { coverCache.put(song.id, it) }
-        return bitmap
     }
 
     companion object {

@@ -34,6 +34,12 @@ class NavigationState(
         } else {
             listOf(startRoute, topLevelRoute)
         }
+
+    val currentRoute: NavKey?
+        get() = backStacks[topLevelRoute]?.lastOrNull()
+
+    val isTopLevel: Boolean
+        get() = currentRoute in backStacks.keys
 }
 
 @Composable

@@ -5,10 +5,20 @@ import android.content.Context
 import android.os.Build
 import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.withContext
 
 class LocalSongRepository(private val context: Context) {
-    suspend fun loadSongs(): List<Song> = withContext(Dispatchers.IO) {
+    private val _songs = MutableStateFlow<List<Song>>(emptyList())
+    val songs: StateFlow<List<Song>> = _songs.asStateFlow()
+
+    suspend fun refresh() {
+        _songs.value = withContext(Dispatchers.IO) {
+            queryTacks()
+        }
+    }
+
+    suspend fun queryTacks(): List<Song> = withContext(Dispatchers.IO) {
         val collection = if (Build.VERSION.SDK_INT >= 29)
             MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
         else

@@ -2,8 +2,6 @@ package com.example.discosink.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowLeft
-import androidx.compose.material.icons.automirrored.filled.ArrowRight
 import androidx.compose.material.icons.filled.Forward5
 import androidx.compose.material.icons.filled.Loop
 import androidx.compose.material.icons.filled.Pause
@@ -19,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
 import com.example.discosink.viewmodel.MusicViewModel
+import androidx.compose.runtime.collectAsState
 
 @Composable
 fun PlaybackControls(viewModel: MusicViewModel) {
@@ -44,7 +43,7 @@ fun PlaybackControls(viewModel: MusicViewModel) {
             }
             // previous button
             IconButton(
-                onClick = {viewModel.previousSong()}
+                onClick = viewModel::previousSong
             ) {
                 Icon(
                     imageVector = Icons.Default.SkipPrevious,
@@ -62,11 +61,11 @@ fun PlaybackControls(viewModel: MusicViewModel) {
                 )
             ) {
                 IconButton(
-                    onClick = {viewModel.togglePlayback()}
+                    onClick = viewModel::togglePlayback
                 ) {
                     Icon(
                         imageVector =
-                            if (viewModel.isPlaying)
+                            if (viewModel.state.collectAsState().value.isPlaying)
                                 Icons.Default.Pause
                             else
                                 Icons.Default.PlayArrow,
@@ -78,7 +77,7 @@ fun PlaybackControls(viewModel: MusicViewModel) {
             }
             // next button
             IconButton(
-                onClick = {viewModel.nextSong()}
+                onClick = viewModel::nextSong
             ) {
                 Icon(
                     imageVector = Icons.Default.SkipNext,

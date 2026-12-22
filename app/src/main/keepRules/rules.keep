@@ -1,26 +1,15 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
-
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
-# Kotlinx.serialization
 -keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.**
 
--keep class com.example.discosink.ui.navigation.Route.** { *; }
+-keep class com.example.discosink.ui.navigation.Route { *; }
+-keep class com.example.discosink.ui.navigation.Route$* { *; }
+
 -keepclassmembers class com.example.discosink.ui.navigation.Route$$serializers { *** *(...); }
 
 -keep class com.example.discosink.data.Song { *; }
+-keep class com.example.discosink.data.Settings { *; }
 
 -keep class com.example.discosink.viewmodel.** { *; }
 -keep class com.example.discosink.DiscoSinkApp { *; }
 -keep class com.example.discosink.service.** { *; }
--keep class androidx.lifecycle.** { *; }
--keep class kotlin.collections.** { *; }
+-keeppackagenames kotlin.**

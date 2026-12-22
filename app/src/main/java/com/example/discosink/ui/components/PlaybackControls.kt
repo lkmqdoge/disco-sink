@@ -37,7 +37,6 @@ fun PlaybackControls(viewModel: MusicViewModel) {
                 Icon(
                     imageVector = Icons.Default.Shuffle,
                     contentDescription = null,
-                    tint = Color.White,
                     modifier = Modifier.size(48.dp)
                 )
             }
@@ -48,7 +47,6 @@ fun PlaybackControls(viewModel: MusicViewModel) {
                 Icon(
                     imageVector = Icons.Default.SkipPrevious,
                     contentDescription = null,
-                    tint = Color.White,
                     modifier = Modifier.size(48.dp)
                 )
             }
@@ -70,7 +68,6 @@ fun PlaybackControls(viewModel: MusicViewModel) {
                             else
                                 Icons.Default.PlayArrow,
                         contentDescription = null,
-                        tint = Color.White,
                         modifier = Modifier.size(48.dp)
                     )
                 }
@@ -82,7 +79,6 @@ fun PlaybackControls(viewModel: MusicViewModel) {
                 Icon(
                     imageVector = Icons.Default.SkipNext,
                     contentDescription = null,
-                    tint = Color.White,
                     modifier = Modifier.size(48.dp)
                 )
             }
@@ -94,7 +90,6 @@ fun PlaybackControls(viewModel: MusicViewModel) {
                 Icon(
                     imageVector = Icons.Default.Loop,
                     contentDescription = null,
-                    tint = Color.White,
                     modifier = Modifier.size(48.dp)
                 )
             }
@@ -113,7 +108,6 @@ fun PlaybackControls(viewModel: MusicViewModel) {
                 Icon(
                     imageVector = Icons.Default.Replay5,
                     contentDescription = null,
-                    tint = Color.White,
                     modifier = Modifier.size(48.dp)
                 )
             }
@@ -124,7 +118,6 @@ fun PlaybackControls(viewModel: MusicViewModel) {
                 Icon(
                     imageVector = Icons.Default.Forward5,
                     contentDescription = null,
-                    tint = Color.White,
                     modifier = Modifier.size(48.dp)
                 )
             }

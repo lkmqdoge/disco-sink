@@ -1,24 +1,31 @@
 package com.example.discosink.ui.screens
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.discosink.data.ThemeMode
+import com.example.discosink.ui.components.ChoiceItem
+import com.example.discosink.viewmodel.SettingsViewModel
 
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.fillMaxSize()
-    ) {
-        Text(
-            text = "Settings",
-            fontSize = 48.sp,
-            color = Color.Black
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    modifier: Modifier = Modifier
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val settings = state ?: return
+
+    Column(modifier = modifier.fillMaxSize()) {
+        ChoiceItem(
+            title = "Theme",
+            options = ThemeMode.entries,
+            selected = settings.themeMode,
+            label = { stringResource(it.titleRes) },
+            onSelect = viewModel::onThemeModeChange
         )
     }
 }

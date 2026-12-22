@@ -46,9 +46,6 @@ fun MusicPlayerScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                color = Color.Black
-            )
     ) {
         Column(
             modifier = Modifier

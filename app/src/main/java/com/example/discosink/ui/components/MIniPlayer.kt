@@ -81,7 +81,6 @@ fun MiniPlayer(
                         text = song?.title ?: "null",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
                         modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE)
                     )
 
@@ -89,7 +88,6 @@ fun MiniPlayer(
                         text = song?.artist ?: "null",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.LightGray,
                         modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE)
                     )
                 }

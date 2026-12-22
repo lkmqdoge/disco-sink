@@ -31,7 +31,6 @@ fun MiniPlayerPlaybackControls(viewModel: MusicViewModel) {
             Icon(
                 imageVector = Icons.Default.SkipPrevious,
                 contentDescription = null,
-                tint = Color.White,
                 modifier = Modifier.size(48.dp)
             )
         }
@@ -44,7 +43,6 @@ fun MiniPlayerPlaybackControls(viewModel: MusicViewModel) {
                 imageVector = if (viewModel.state.collectAsState().value.isPlaying) Icons.Default.Pause
                 else Icons.Default.PlayArrow,
                 contentDescription = null,
-                tint = Color.White,
                 modifier = Modifier.size(48.dp)
             )
         }
@@ -56,7 +54,6 @@ fun MiniPlayerPlaybackControls(viewModel: MusicViewModel) {
             Icon(
                 imageVector = Icons.Default.SkipNext,
                 contentDescription = null,
-                tint = Color.White,
                 modifier = Modifier.size(48.dp)
             )
         }

@@ -31,6 +31,7 @@ import com.example.discosink.ui.screens.PlaylistsScreen
 import com.example.discosink.ui.screens.SettingsScreen
 import com.example.discosink.viewmodel.LibraryViewModel
 import com.example.discosink.viewmodel.MusicViewModel
+import com.example.discosink.viewmodel.SettingsViewModel
 
 
 @Composable
@@ -118,7 +119,7 @@ fun NavigationRoot(
                         PlaylistsScreen()
                     }
                     entry<Route.Settings> {
-                        SettingsScreen()
+                        SettingsScreen(viewModel(factory = SettingsViewModel.Factory))
                     }
                     entry<Route.MusicPlayer> {
                         MusicPlayerScreen(it.musicTrackId, playerViewModel)

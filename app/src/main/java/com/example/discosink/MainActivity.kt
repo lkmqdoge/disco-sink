@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.ui.Modifier
 import com.example.discosink.ui.navigation.NavigationRoot
 import com.example.discosink.ui.theme.DiscoSinkTheme
 
@@ -14,9 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DiscoSinkTheme() {
-                NavigationRoot(
-                    modifier = Modifier
-                )
+                NavigationRoot()
             }
         }
     }

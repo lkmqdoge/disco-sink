@@ -24,6 +24,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.discosink.ui.components.MusicInfo
 import com.example.discosink.ui.components.PlaybackControls
+import com.example.discosink.ui.components.PlayerProgressSlider
 import com.example.discosink.viewmodel.MusicViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -56,17 +57,9 @@ fun MusicPlayerScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = "NOW PLAYING",
-                color = Color.LightGray,
-                fontSize = 14.sp,
-                letterSpacing = 2.sp
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
             Card(
-                modifier = Modifier.size(280.dp),
+                modifier = Modifier
+                    .size(400.dp),
                 shape = RectangleShape,
                 colors = CardDefaults.cardColors(
                     containerColor = Color.White.copy(alpha = 0.12f)
@@ -98,28 +91,11 @@ fun MusicPlayerScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Slider(
-                value = position.toFloat(),
-                onValueChange = {
-                    viewModel.seekTo(it.toInt())
-                },
-                valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat()
+            PlayerProgressSlider(
+                positionFlow = viewModel.position,
+                durationMs = state.durationMs,
+                onSeek = { viewModel.seekTo( it.toInt() )}
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = viewModel.formatDuration(position.toInt()),
-                    color = Color.LightGray,
-                    fontSize = 12.sp
-                )
-                Text(
-                    text = viewModel.formatDuration(viewModel.getDuration()),
-                    color = Color.LightGray,
-                    fontSize = 12.sp
-                )
-            }
 
             PlaybackControls(viewModel)
         }

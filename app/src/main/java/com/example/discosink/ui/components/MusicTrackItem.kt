@@ -4,6 +4,7 @@ import android.media.Image
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -28,6 +29,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.discosink.data.Song
 
@@ -47,32 +49,31 @@ fun MusicTrackItem(
             .padding(4.dp)
             .padding(horizontal = 8.dp)
     ) {
-        Card(
-            modifier = Modifier.size(52.dp),
-            shape = RectangleShape,
-            colors = CardDefaults.cardColors(
-                containerColor = Color.White.copy(alpha = 0.12f)
-            ),
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(52.dp)
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxSize()
-            ) {
-                cover?.let {
-                    Image(
-                        bitmap = it,
-                        contentDescription = song.let { s -> "${s.title} — ${s.artist}" },
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } ?: Icon( // if there is no album cover display music note icon
-                    imageVector = Icons.Default.MusicNote,
-                    modifier = Modifier.size(36.dp),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+            cover?.let {
+                Image(
+                    bitmap = it,
+                    contentDescription = song.let { s -> "${s.title} — ${s.artist}" },
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
                 )
-            }
+            } ?: Icon( // if there is no album cover display music note icon
+                imageVector = Icons.Default.MusicNote,
+                modifier = Modifier.size(36.dp),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
+
+        VerticalDivider(
+            modifier = modifier
+                .padding(4.dp),
+            thickness = 1.dp
+        )
 
         Column(
             modifier = Modifier.padding(4.dp)
@@ -80,9 +81,11 @@ fun MusicTrackItem(
             Text(
                 text = song.title,
                 fontWeight = FontWeight.SemiBold,
+                overflow = TextOverflow.Clip
             )
             Text(
-                text = song.artist
+                text = song.artist,
+                overflow = TextOverflow.Clip
             )
         }
     }

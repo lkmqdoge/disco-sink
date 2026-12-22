@@ -1,18 +1,25 @@
 package com.example.discosink.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
@@ -29,7 +36,7 @@ import com.example.discosink.viewmodel.MusicViewModel
 @Composable
 fun NavigationRoot(
     modifier: Modifier = Modifier,
-    playerViewModel: MusicViewModel = viewModel(factory = MusicViewModel.Factory)
+    playerViewModel: MusicViewModel = viewModel(factory = MusicViewModel.Factory),
 ) {
     val navigationState = rememberNavigationState(
         startRoute = Route.Library,
@@ -45,7 +52,17 @@ fun NavigationRoot(
         modifier = modifier,
         bottomBar = {
             AnimatedVisibility(
-                visible = showBottomBar
+                visible = showBottomBar,
+                enter = slideInVertically(
+                    initialOffsetY = { it }
+                ) + fadeIn() + expandVertically(
+                    expandFrom = Alignment.Bottom
+                ),
+                exit = slideOutVertically(
+                    targetOffsetY = { it }
+                ) + fadeOut() + shrinkVertically(
+                    shrinkTowards = Alignment.Bottom
+                )
             ) {
                 Column() {
                     MiniPlayer(
@@ -66,7 +83,9 @@ fun NavigationRoot(
         NavDisplay(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues = innerPadding),
+                .padding(paddingValues = innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .navigationBarsPadding(),
             onBack = navigator::goBack,
             /*
              *  animation
@@ -92,8 +111,6 @@ fun NavigationRoot(
                             viewModel = libraryViewModel,
                             onMusicTrackClick = { song ->
                                 playerViewModel.play(song.id)
-//                                navigator.navigate(Route.MusicPlayer(song.id))
-                                //TODO: add transition to player screen
                             }
                         )
                     }

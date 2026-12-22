@@ -170,12 +170,6 @@ class MusicViewModel @OptIn(UnstableApi::class) constructor
         controllerFuture?.let { MediaController.releaseFuture(it) }
     }
 
-    fun formatDuration(duration: Int): String {
-        val minutes = duration / 1000 / 60
-        val seconds = (duration / 1000) % 60
-        return String.format("%d:%02d", minutes, seconds)
-    }
-
     companion object {
         val Factory = viewModelFactory {
             initializer {

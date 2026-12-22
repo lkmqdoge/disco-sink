@@ -76,7 +76,7 @@ fun LibraryScreen(
                 ) { song ->
                     MusicTrackItem(
                         song = song,
-                        coverLoader = { viewModel.getCover(it, 64) },
+                        coverLoader = { viewModel.getCover(it, 256) },
                         modifier = modifier.clickable {
                             onMusicTrackClick(song)
                         }

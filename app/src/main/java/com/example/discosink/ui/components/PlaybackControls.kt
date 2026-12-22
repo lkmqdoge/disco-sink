@@ -6,8 +6,12 @@ import androidx.compose.material.icons.filled.Forward5
 import androidx.compose.material.icons.filled.Loop
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.RepeatOn
+import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Replay5
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.ShuffleOn
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.*
@@ -18,6 +22,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
 import com.example.discosink.viewmodel.MusicViewModel
 import androidx.compose.runtime.collectAsState
+import androidx.media3.common.Player
 
 @Composable
 fun PlaybackControls(viewModel: MusicViewModel) {
@@ -30,12 +35,17 @@ fun PlaybackControls(viewModel: MusicViewModel) {
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // shamble
+            // shuffle
             IconButton(
-                onClick = {}
+                onClick = {
+                    viewModel.toggleShuffle()
+                }
             ) {
                 Icon(
-                    imageVector = Icons.Default.Shuffle,
+                    imageVector = if (viewModel.state.collectAsState().value.shuffleModeEnabled)
+                        Icons.Default.ShuffleOn
+                    else
+                        Icons.Default.Shuffle,
                     contentDescription = null,
                     modifier = Modifier.size(48.dp)
                 )
@@ -85,10 +95,17 @@ fun PlaybackControls(viewModel: MusicViewModel) {
 
             // loop
             IconButton(
-                onClick = {}
+                onClick = {
+                    viewModel.cycleLoopMode()
+                }
             ) {
                 Icon(
-                    imageVector = Icons.Default.Loop,
+                    imageVector = when(viewModel.state.collectAsState().value.repeatMode) {
+                        Player.REPEAT_MODE_OFF -> Icons.Default.Repeat
+                        Player.REPEAT_MODE_ONE -> Icons.Default.RepeatOne
+                        Player.REPEAT_MODE_ALL -> Icons.Default.RepeatOn
+                        else -> Icons.Default.Repeat
+                    },
                     contentDescription = null,
                     modifier = Modifier.size(48.dp)
                 )

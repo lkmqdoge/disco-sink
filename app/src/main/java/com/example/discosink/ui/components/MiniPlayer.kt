@@ -11,16 +11,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toLong
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.discosink.data.Song
@@ -37,9 +32,9 @@ fun MiniPlayer(
     val song = state.currentSong
 
     var sliderPosition by remember { mutableFloatStateOf(0f) }
-    val cover by produceState<ImageBitmap?>(initialValue = null, song?.id) {
-        value = song?.let { viewModel.getCover(it) }
-    }
+//    val cover by produceState<ImageBitmap?>(initialValue = null, song?.id) {
+//        value = song?.let { viewModel.getCover(it, ) }
+//    }
 
     AnimatedVisibility(
         visible = song != null

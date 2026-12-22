@@ -30,7 +30,6 @@ fun MusicInfo(song: Song?) {
                 text = song?.title ?: "null",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -39,7 +38,6 @@ fun MusicInfo(song: Song?) {
                 text = song?.artist ?: "null",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.LightGray
             )
         }
     }

@@ -2,15 +2,7 @@ package com.example.discosink.viewmodel
 
 import android.app.Application
 import android.content.ComponentName
-import android.graphics.BitmapFactory
-import android.media.MediaMetadataRetriever
-import android.os.Build
-import android.util.Size
 import androidx.annotation.OptIn
-import androidx.collection.LruCache
-import androidx.compose.runtime.*
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -26,19 +18,15 @@ import com.example.discosink.data.*
 import com.example.discosink.service.PlaybackService
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.*
 import kotlin.time.Duration.Companion.milliseconds
 
 data class PlayerUiState(
     val currentSong: Song? = null,
     val isPlaying: Boolean = false,
-    val durationMs: Long = 0L
+    val durationMs: Long = 0L,
+    val shuffleModeEnabled: Boolean = false,
+    val repeatMode: Int = Player.REPEAT_MODE_ALL
 )
 
 class MusicViewModel @OptIn(UnstableApi::class) constructor
@@ -51,7 +39,7 @@ class MusicViewModel @OptIn(UnstableApi::class) constructor
 
     private val controllerFlow = MutableStateFlow<MediaController?>(null)
     private var controllerFuture: ListenableFuture<MediaController>? = null
-    private var pendingPlayId: Long? = null   // клик пришёл раньше, чем подключился контроллер
+    private var pendingPlayId: Long? = null
 
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = syncState(player)
@@ -83,14 +71,16 @@ class MusicViewModel @OptIn(UnstableApi::class) constructor
         }
     }
 
-    suspend fun getCover(song: Song) = repo.getCover(song)
+    suspend fun getCover(song: Song, size: Int) = repo.getCover(song, size)
 
     private fun syncState(c: Player) {
         val songId = c.currentMediaItem?.mediaId?.toLongOrNull()
         _state.value = PlayerUiState(
             currentSong = repo.songs.value.firstOrNull { it.id == songId },
             isPlaying = c.isPlaying,
-            durationMs = c.duration.coerceAtLeast(0L)
+            durationMs = c.duration.coerceAtLeast(0L),
+            shuffleModeEnabled = c.shuffleModeEnabled,
+            repeatMode = c.repeatMode
         )
     }
 
@@ -134,11 +124,23 @@ class MusicViewModel @OptIn(UnstableApi::class) constructor
         c.play()
     }
 
+    fun cycleLoopMode() {
+        controllerFlow.value?.let { it.repeatMode = when (it.repeatMode) {
+            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+            Player.REPEAT_MODE_ONE -> Player.REPEAT_MODE_OFF
+            else -> Player.REPEAT_MODE_OFF
+        }}
+    }
+
     fun pauseSong() =
         controllerFlow.value?.pause()
 
     fun resumeSong() =
         controllerFlow.value?.play()
+
+    fun toggleShuffle() =
+        controllerFlow.value?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled }
 
     fun togglePlayback() =
         controllerFlow.value?.let { if (it.isPlaying) it.pause() else it.play() }

@@ -40,7 +40,7 @@ fun MusicPlayerScreen(
     val song = state.currentSong
 
     val cover by produceState<ImageBitmap?>(initialValue = null, song?.id) {
-        value = song?.let { viewModel.getCover(it) }
+        value = song?.let { viewModel.getCover(it, 1000) }
     }
 
     Box(

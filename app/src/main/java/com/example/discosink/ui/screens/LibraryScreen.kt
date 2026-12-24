@@ -6,25 +6,34 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.*
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.discosink.data.Song
+import com.example.discosink.ui.components.LibraryTopBar
 import com.example.discosink.ui.components.MusicTrackItem
 import com.example.discosink.viewmodel.LibraryViewModel
-import com.example.discosink.viewmodel.MusicViewModel
 
 @Composable
 fun LibraryScreen(
@@ -48,10 +57,12 @@ fun LibraryScreen(
                     PackageManager.PERMISSION_GRANTED
         )
     }
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     val audioPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { hasAudioPermission = it }
+
 
     LaunchedEffect(Unit) {
         if (!hasAudioPermission) {
@@ -61,27 +72,44 @@ fun LibraryScreen(
         }
     }
 
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        when {
-            state.isLoading && state.songs.isEmpty() -> CircularProgressIndicator()
-            state.songs.isEmpty() -> Text(text = "There is no music :(")
-            else -> LazyColumn {
-                items(
-                    items = state.songs,
-                    key = { it.id },
-                    contentType = { "song" }
-                ) { song ->
-                    MusicTrackItem(
-                        song = song,
-                        coverLoader = { viewModel.getCover(it, 256) },
-                        modifier = modifier.clickable {
-                            onMusicTrackClick(song)
-                        }
-                    )
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = { LibraryTopBar(viewModel, scrollBehavior) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            // main content
+            when {
+                state.isLoading && state.songs.isEmpty() -> CircularProgressIndicator()
+                state.songs.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ){
+                        Text(text = "Nothing found :(")
+                    }
                 }
+                else ->
+                    LazyColumn {
+                        items(
+                            items = state.songs,
+                            key = { it.id },
+                            contentType = { "song" }
+                        ) { song ->
+                            MusicTrackItem(
+                                song = song,
+                                coverLoader = { viewModel.getCover(it, 256) },
+                                modifier = modifier.clickable {
+                                    onMusicTrackClick(song)
+                                }
+                            )
+                        }
+                    }
             }
         }
     }

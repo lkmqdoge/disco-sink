@@ -1,6 +1,5 @@
 package com.example.discosink.data
 
-import android.app.Application
 import android.content.ContentUris
 import android.content.Context
 import android.graphics.BitmapFactory
@@ -26,7 +25,9 @@ class LocalSongRepository(private val context: Context) {
         }
     }
 
-    suspend fun queryTacks(): List<Song> = withContext(Dispatchers.IO) {
+    suspend fun queryTacks(
+        search: String = ""
+    ): List<Song> = withContext(Dispatchers.IO) {
         val collection = if (Build.VERSION.SDK_INT >= 29)
             MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
         else
@@ -36,20 +37,39 @@ class LocalSongRepository(private val context: Context) {
             MediaStore.Audio.Media._ID,
             MediaStore.Audio.Media.TITLE,
             MediaStore.Audio.Media.ARTIST,
-            MediaStore.Audio.Media.DURATION
+            MediaStore.Audio.Media.DURATION,
+            MediaStore.Audio.Media.DATE_ADDED
         )
 
         // select only music tracks
-        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0 " +
+        val baseSelection = "${MediaStore.Audio.Media.IS_MUSIC} != 0 " +
                 "AND ${MediaStore.Audio.Media.DURATION} >= 30000"
-        val sort = "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC"
+
+        val selection: String
+        val selectionArgs: Array<String>
+        if (search.isBlank()) {
+            selection = baseSelection
+            selectionArgs = emptyArray()
+        } else {
+            selection = "$baseSelection AND ${MediaStore.Audio.Media.TITLE} LIKE ?"
+            selectionArgs = arrayOf("%$search$")
+        }
+
+        val sort = "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC" // why this fuckass ide marks this as an error
         val result = mutableListOf<Song>()
 
-        context.contentResolver.query(collection, projection, selection, null, sort)?.use { c ->
+        context.contentResolver.query(
+            collection,
+            projection,
+            selection,
+            selectionArgs,
+            sort
+        )?.use { c ->
             val idCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
             val titleCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
             val artistCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
             val durCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+            val dateAddedCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
 
             while (c.moveToNext()) {
                 val id = c.getLong(idCol)
@@ -61,7 +81,8 @@ class LocalSongRepository(private val context: Context) {
                     title = c.getString(titleCol) ?: "NO NAME",
                     artist = artist,
                     durationMs = c.getLong(durCol),
-                    uri = ContentUris.withAppendedId(collection, id)
+                    uri = ContentUris.withAppendedId(collection, id),
+                    dateAdded = c.getLong(dateAddedCol) * 1000 // ms
                 )
             }
         }

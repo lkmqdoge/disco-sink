@@ -3,4 +3,10 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+
+    <string name="sort_default">by default</string>
+    <string name="sort_title">by title</string>
+    <string name="sort_artist">by artist</string>
+    <string name="sort_date">by date</string>
+    <string name="sort_duration">by duration</string>
 </resources>

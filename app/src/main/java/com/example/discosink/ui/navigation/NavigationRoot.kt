@@ -1,7 +1,6 @@
 package com.example.discosink.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -122,7 +121,7 @@ fun NavigationRoot(
                         SettingsScreen(viewModel(factory = SettingsViewModel.Factory))
                     }
                     entry<Route.MusicPlayer> {
-                        MusicPlayerScreen(it.musicTrackId, playerViewModel)
+                        MusicPlayerScreen(playerViewModel)
                     }
                 }
             )
